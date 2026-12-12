@@ -203,9 +203,10 @@ def test_json_at_missing_file_errors(monkeypatch, fake_httpx, tmp_path):
 
 def _invoke_update(json_arg):
     from click.testing import CliRunner
-    from src.cli import cli
+    from src.contracts import load_bundled
 
-    update = cli.get_command(None, "git-repo").commands["issues"].commands["update"]
+    # Only requests from the command itself belong in the HTTP assertions.
+    update = build_groups(load_bundled())["git-repo"].commands["issues"].commands["update"]
     return CliRunner().invoke(update, ["--owner", "o", "--repo", "r", "--number", "7",
                                        "--json", json_arg])
 
